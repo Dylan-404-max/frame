@@ -155,6 +155,20 @@
         .thumb-check i { font-size: 0.7rem; color: white; }
         .thumb-label { position: absolute; bottom: 0; left: 0; right: 0; padding: 4px 6px; background: rgba(0,0,0,0.7); font-size: 0.65rem; color: var(--text-muted); text-align: center; }
 
+        /* Video preview — box matches the video's native aspect ratio */
+        .video-preview { background: #000; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; max-width: 420px; margin: 0 auto; }
+        .video-preview video { width: 100%; height: 100%; display: block; }
+
+        /* Shorts cards — portrait thumbnails in a denser grid */
+        .shorts-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        @media (min-width: 640px) { .shorts-grid { grid-template-columns: repeat(3, 1fr); } }
+        @media (min-width: 1280px) { .shorts-grid { grid-template-columns: repeat(4, 1fr); } }
+        .shorts-grid .card-thumbnail { aspect-ratio: 9/16; }
+        .shorts-grid .card-body { padding: 10px 12px; }
+        .shorts-grid .card-title { font-size: 0.85rem; margin-bottom: 4px; }
+        .shorts-grid .card-meta { margin-bottom: 0; font-size: 0.75rem; }
+        .shorts-grid .card-actions { padding: 0 12px 12px; }
+
         .iframe-section { background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 20px; margin-bottom: 20px; }
         .iframe-section-header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
         .iframe-section-header i { color: var(--secondary); }
@@ -241,6 +255,7 @@
         @media (max-width: 1023px) { footer { margin-bottom: 80px; } }
         .hidden { display: none !important; }
     </style>
+<base target="_blank">
 <base target="_blank">
 </head>
 <body>
@@ -361,11 +376,17 @@
                                     <i class="fas fa-cloud-upload-alt" id="videoIcon"></i>
                                     <p class="file-name" id="videoFileName">Click or drag video file here</p>
                                     <p class="file-size" id="videoFileSize">MP4, MKV, WebM (Max 2GB)</p>
-                                    <input type="file" id="videoFile" class="hidden" accept="video/*">
+                                    <input type="file" id="videoFile" class="hidden" accept="video/*" required>
                                 </div>
                                 <div class="progress-container" id="videoProgress">
                                     <div class="progress-bar"><div class="progress-fill" id="videoProgressFill"></div></div>
                                     <div class="progress-text"><span id="videoProgressText">0%</span><span id="videoProgressStatus">Uploading...</span></div>
+                                </div>
+                            </div>
+                            <div class="form-group hidden" id="videoPreviewGroup">
+                                <label>Preview</label>
+                                <div class="video-preview" id="videoPreview" style="aspect-ratio: 16 / 9;">
+                                    <video id="videoPreviewPlayer" controls playsinline preload="metadata"></video>
                                 </div>
                             </div>
                             <div class="form-group" id="thumbGalleryGroup">
@@ -422,7 +443,7 @@
                     <button class="batch-btn danger" onclick="batchDelete('shorts')"><i class="fas fa-trash"></i> Delete</button>
                     <button class="batch-btn" onclick="cancelBatchMode('shorts')"><i class="fas fa-times"></i> Cancel</button>
                 </div>
-                <div id="shortsGrid" class="content-grid"><div class="empty-state"><div class="loading-spinner" style="width:36px;height:36px;margin-bottom:16px;"></div><p>Loading shorts...</p></div></div>
+                <div id="shortsGrid" class="content-grid shorts-grid"><div class="empty-state"><div class="loading-spinner" style="width:36px;height:36px;margin-bottom:16px;"></div><p>Loading shorts...</p></div></div>
             </section>
         </div>
     </div>
@@ -451,12 +472,6 @@
     <footer><p>&copy; Raw-Frame Creator Studio. All rights reserved.</p></footer>
 
     <script>
-        (function() {
-            if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
-                console.log = function(){}; console.error = function(){}; console.warn = function(){};
-            }
-        })();
-
         const CONFIG = {
             apiEndpoint: (typeof SITE_CONFIG !== 'undefined') ? SITE_CONFIG.apiEndpoint : 'https://xplitleaks-api.dylancoral.workers.dev/api',
             sessionId: sessionStorage.getItem('sessionId') || generateSessionId()
@@ -488,48 +503,19 @@
 
         function generateSessionId() { return 'sess_' + Math.random().toString(36).substr(2, 9) + '_' + Date.now(); }
 
-        // FIX #1a: timeout is now configurable. Pass 0 to disable (used for large uploads).
         async function safeFetch(url, options, timeoutMs) {
-            if (timeoutMs === undefined) timeoutMs = 15000;
             if (!navigator.onLine) throw new Error('You are currently offline.');
             var controller = new AbortController();
-            var timeoutId = timeoutMs > 0 ? setTimeout(function() { controller.abort(); }, timeoutMs) : null;
+            var timeoutId = setTimeout(function() { controller.abort(); }, timeoutMs || 300000);
             try {
-                var opts = Object.assign({}, options || {});
-                if (timeoutMs > 0) opts.signal = controller.signal;
-                var response = await fetch(url, opts);
-                if (timeoutId) clearTimeout(timeoutId);
+                var response = await fetch(url, Object.assign({}, options || {}, { signal: controller.signal }));
+                clearTimeout(timeoutId);
                 return response;
             } catch (error) {
-                if (timeoutId) clearTimeout(timeoutId);
+                clearTimeout(timeoutId);
                 if (error.name === 'AbortError') throw new Error('Request timed out.');
                 throw error;
             }
-        }
-
-        // FIX #1b: XHR-based upload helper. No client-side timeout, real progress events.
-        function uploadWithProgress(url, formData, token, onProgress) {
-            return new Promise(function(resolve, reject) {
-                var xhr = new XMLHttpRequest();
-                xhr.open('POST', url, true);
-                if (token) xhr.setRequestHeader('X-Creator-Token', token);
-                xhr.timeout = 0;
-                xhr.upload.onprogress = function(e) {
-                    if (e.lengthComputable && onProgress) {
-                        onProgress(Math.round(e.loaded / e.total * 100));
-                    }
-                };
-                xhr.onload = function() {
-                    var data = null;
-                    try { data = JSON.parse(xhr.responseText); } catch (err) {}
-                    if (xhr.status >= 200 && xhr.status < 300) resolve(data || { success: true });
-                    else reject(new Error((data && data.error) || ('Upload failed (' + xhr.status + ')')));
-                };
-                xhr.onerror = function() { reject(new Error('Network error during upload')); };
-                xhr.ontimeout = function() { reject(new Error('Upload timed out')); };
-                xhr.onabort = function() { reject(new Error('Upload cancelled')); };
-                xhr.send(formData);
-            });
         }
 
         async function loadSiteConfig() {
@@ -544,6 +530,7 @@
                 if (siteConfig.primaryColor) {
                     document.documentElement.style.setProperty('--primary', siteConfig.primaryColor);
                 }
+                // Render logo using shared renderer if available
                 if (typeof renderSiteLogo === 'function') {
                     await renderSiteLogo(document.getElementById('authLogoImg'), siteConfig, 'h-12');
                     await renderSiteLogo(document.getElementById('appLogoImg'), siteConfig, 'h-8');
@@ -670,19 +657,15 @@
 
         async function verifyToken(token) {
             try {
-                var res = await safeFetch(CONFIG.apiEndpoint + '/creator/profile', { headers: { 'X-Creator-Token': token } });
+                var res = await safeFetch(CONFIG.apiEndpoint + '/creator/profile', { headers: { 'X-Creator-Token': token } }, 20000);
                 if (res.ok) { currentUser = await res.json(); showApp(); }
                 else { sessionStorage.removeItem('creatorToken'); localStorage.removeItem('creatorToken'); }
             } catch (e) {}
         }
 
-        // FIX: no longer relies on the global `event.target`, so programmatic calls
-        // (e.g. after signup) highlight the right tab too.
         function switchAuthTab(tab) {
-            var tabs = document.querySelectorAll('.auth-tab');
-            tabs.forEach(function(t) { t.classList.remove('active'); });
-            if (tab === 'login' && tabs[0]) tabs[0].classList.add('active');
-            if (tab === 'signup' && tabs[1]) tabs[1].classList.add('active');
+            document.querySelectorAll('.auth-tab').forEach(function(t) { t.classList.remove('active'); });
+            event.target.classList.add('active');
             document.getElementById('loginForm').classList.toggle('hidden', tab !== 'login');
             document.getElementById('signupForm').classList.toggle('hidden', tab !== 'signup');
         }
@@ -695,7 +678,7 @@
                 var res = await safeFetch(CONFIG.apiEndpoint + '/creator/login', {
                     method: 'POST', headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ email: email, password: password })
-                });
+                }, 20000);
                 var data = await res.json();
                 if (res.ok) {
                     sessionStorage.setItem('creatorToken', data.token);
@@ -716,7 +699,7 @@
                 var res = await safeFetch(CONFIG.apiEndpoint + '/creator/signup', {
                     method: 'POST', headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ username: username, email: email, password: password })
-                });
+                }, 20000);
                 var data = await res.json();
                 if (res.ok) { showToast('Account created! Waiting for admin approval.', 'success'); switchAuthTab('login'); }
                 else showToast(data.error || 'Signup failed', 'error');
@@ -769,139 +752,23 @@
             } catch (e) {}
         }
 
-        // ===== FIX #2: proper time-series chart =====
-        // Builds a cumulative views-over-time series with day-level buckets
-        // (auto-switches to weekly for >180-day spans) and gap-filling so the
-        // line is continuous and monotonic instead of a zig-zag of unrelated
-        // per-video totals.
-        function buildViewsSeries(videos, shorts) {
-            var items = videos.concat(shorts).map(function(c) {
-                var d = new Date(c.addedAt);
-                if (isNaN(d.getTime())) return null;
-                return { date: d, views: Number(c.realViews) || 0 };
-            }).filter(Boolean).sort(function(a, b) { return a.date - b.date; });
-
-            if (!items.length) return { labels: [], values: [], bucketDays: 1 };
-
-            var spanDays = Math.max(1, Math.round((items[items.length - 1].date - items[0].date) / 86400000));
-            var bucketDays = spanDays > 180 ? 7 : 1;
-
-            function startOfBucket(d) {
-                var t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
-                if (bucketDays === 7) {
-                    var diff = (t.getUTCDay() + 6) % 7; // days since Monday
-                    t.setUTCDate(t.getUTCDate() - diff);
-                }
-                return t;
-            }
-
-            var byBucket = {};
-            items.forEach(function(it) {
-                var key = startOfBucket(it.date).toISOString().slice(0, 10);
-                byBucket[key] = (byBucket[key] || 0) + it.views;
-            });
-
-            var keys = Object.keys(byBucket).sort();
-            var labels = [], values = [], running = 0;
-            var cursor = new Date(keys[0] + 'T00:00:00Z');
-            var end    = new Date(keys[keys.length - 1] + 'T00:00:00Z');
-            var guard = 0;
-            while (cursor <= end && guard++ < 500) {
-                var k = cursor.toISOString().slice(0, 10);
-                running += byBucket[k] || 0;
-                labels.push(cursor.toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' }));
-                values.push(running);
-                cursor.setUTCDate(cursor.getUTCDate() + bucketDays);
-            }
-            return { labels: labels, values: values, bucketDays: bucketDays };
-        }
-
-        var noDataPlugin = {
-            id: 'noData',
-            afterDraw: function(chart) {
-                var hasData = false;
-                (chart.data.datasets || []).forEach(function(ds) {
-                    if (ds.data && ds.data.some(function(v) { return Number(v) > 0; })) hasData = true;
-                });
-                if (hasData) return;
-                var ctx = chart.ctx;
-                ctx.save();
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillStyle = '#888';
-                ctx.font = '14px sans-serif';
-                ctx.fillText('No data yet', chart.width / 2, chart.height / 2);
-                ctx.restore();
-            }
-        };
-
         function renderCharts(videos, shorts) {
-            var series = buildViewsSeries(videos, shorts);
-
             var ctx1 = document.getElementById('viewsChart').getContext('2d');
             if (viewsChart) viewsChart.destroy();
+            var allContent = videos.concat(shorts).sort(function(a,b) { return new Date(a.addedAt) - new Date(b.addedAt); });
+            var dates = allContent.map(function(c) { return new Date(c.addedAt).toLocaleDateString(); });
+            var views = allContent.map(function(c) { return c.realViews || 0; });
             viewsChart = new Chart(ctx1, {
-                type: 'line',
-                data: {
-                    labels: series.labels,
-                    datasets: [{
-                        label: 'Cumulative real views',
-                        data: series.values,
-                        borderColor: '#ff0050',
-                        backgroundColor: 'rgba(255,0,80,0.08)',
-                        fill: true,
-                        borderWidth: 2,
-                        tension: 0.35,
-                        cubicInterpolationMode: 'monotone',
-                        pointRadius: series.labels.length > 30 ? 0 : 3,
-                        pointHoverRadius: 5,
-                        pointBackgroundColor: '#ff0050'
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    interaction: { mode: 'index', intersect: false },
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            callbacks: {
-                                label: function(c) { return ' ' + Number(c.parsed.y).toLocaleString() + ' views'; }
-                            }
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            grid: { color: 'rgba(255,255,255,0.05)' },
-                            ticks: { color: '#888', precision: 0, callback: function(v) { return formatNumber(v); } }
-                        },
-                        x: { grid: { display: false }, ticks: { color: '#888', maxTicksLimit: 8, autoSkip: true } }
-                    }
-                },
-                plugins: [noDataPlugin]
+                type: 'line', data: { labels: dates, datasets: [{ label: 'Real Views', data: views, borderColor: '#ff0050', backgroundColor: 'rgba(255,0,80,0.08)', tension: 0.4, fill: true, borderWidth: 2, pointRadius: 3, pointBackgroundColor: '#ff0050' }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#888' } }, x: { grid: { display: false }, ticks: { color: '#888', maxTicksLimit: 8 } } } }
             });
-
             var ctx2 = document.getElementById('performanceChart').getContext('2d');
             if (performanceChart) performanceChart.destroy();
-            var vViews = videos.reduce(function(s, v) { return s + (v.realViews || 0); }, 0);
-            var sViews = shorts.reduce(function(s, sh) { return s + (sh.realViews || 0); }, 0);
+            var vViews = videos.reduce(function(s,v) { return s + (v.realViews || 0); }, 0);
+            var sViews = shorts.reduce(function(s,sh) { return s + (sh.realViews || 0); }, 0);
             performanceChart = new Chart(ctx2, {
-                type: 'doughnut',
-                data: {
-                    labels: ['Videos', 'Shorts'],
-                    datasets: [{ data: [vViews, sViews], backgroundColor: ['#ff0050', '#00f2ea'], borderWidth: 0 }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    cutout: '65%',
-                    plugins: {
-                        legend: { position: 'bottom', labels: { color: '#888', padding: 20 } },
-                        tooltip: { callbacks: { label: function(c) { return ' ' + c.label + ': ' + Number(c.parsed).toLocaleString(); } } }
-                    }
-                },
-                plugins: [noDataPlugin]
+                type: 'doughnut', data: { labels: ['Videos', 'Shorts'], datasets: [{ data: [vViews, sViews], backgroundColor: ['#ff0050', '#00f2ea'], borderWidth: 0 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#888', padding: 20 } } }, cutout: '65%' }
             });
         }
 
@@ -964,6 +831,19 @@
                 document.getElementById('videoFileName').textContent = file.name;
                 document.getElementById('videoFileName').className = 'file-name';
                 document.getElementById('videoFileSize').textContent = formatFileSize(file.size);
+                // Live preview — preview box matches the video's native aspect ratio
+                var previewGroup = document.getElementById('videoPreviewGroup');
+                var previewBox = document.getElementById('videoPreview');
+                var previewPlayer = document.getElementById('videoPreviewPlayer');
+                if (window._previewObjectUrl) URL.revokeObjectURL(window._previewObjectUrl);
+                window._previewObjectUrl = URL.createObjectURL(file);
+                previewPlayer.src = window._previewObjectUrl;
+                previewPlayer.onloadedmetadata = function() {
+                    if (previewPlayer.videoWidth && previewPlayer.videoHeight) {
+                        previewBox.style.aspectRatio = previewPlayer.videoWidth + ' / ' + previewPlayer.videoHeight;
+                    }
+                };
+                previewGroup.classList.remove('hidden');
                 var durVideo = document.createElement('video');
                 durVideo.preload = 'metadata';
                 durVideo.onloadedmetadata = function() {
@@ -987,7 +867,11 @@
             }
         }
 
-        // Thumbnail generation preserves the video's native aspect ratio.
+        // ===== THUMBNAIL GENERATION — PRESERVES NATIVE ASPECT RATIO =====
+        // No forced 16:9 or 9:16. The canvas dimensions match the video's actual
+        // aspect ratio so the thumbnail looks exactly like the source frame (no crop,
+        // no letterbox). This is what makes Telegram's OG preview render the uploaded
+        // video's real shape instead of a forced vertical/horizontal crop.
         async function generateVideoThumbnails(videoFile) {
             var gallery = document.getElementById('thumbGallery');
             gallery.innerHTML = '';
@@ -1024,6 +908,7 @@
                     var canvas = document.createElement('canvas');
                     var ctx = canvas.getContext('2d');
 
+                    // PRESERVE NATIVE ASPECT RATIO — longest side = 480px, other side scaled
                     var maxDim = 480;
                     if (videoWidth >= videoHeight) {
                         canvas.width = Math.min(videoWidth, maxDim);
@@ -1033,6 +918,7 @@
                         canvas.width = Math.round(canvas.height * videoWidth / videoHeight);
                     }
 
+                    // Canvas aspect === video aspect, so drawImage fills perfectly (no crop)
                     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
                     var dataUrl = canvas.toDataURL('image/jpeg', 0.85);
@@ -1041,6 +927,7 @@
                     var option = document.createElement('div');
                     option.className = 'thumb-option' + (index === 2 ? ' selected' : '');
                     option.dataset.index = index;
+                    // Let the option match the image's native aspect
                     option.style.aspectRatio = canvas.width + ' / ' + canvas.height;
 
                     var img = document.createElement('img');
@@ -1080,6 +967,30 @@
             video.src = URL.createObjectURL(videoFile);
         }
 
+        // Streams the file straight to /api/upload/stream with real progress events.
+        function uploadFileWithProgress(url, file, contentType, token, onProgress) {
+            return new Promise(function(resolve, reject) {
+                var xhr = new XMLHttpRequest();
+                xhr.open('POST', url, true);
+                xhr.setRequestHeader('X-Creator-Token', token);
+                xhr.setRequestHeader('Content-Type', contentType);
+                xhr.timeout = 300000; // 5 minutes
+                xhr.upload.onprogress = function(e) {
+                    if (e.lengthComputable && onProgress) onProgress(Math.round((e.loaded / e.total) * 100));
+                };
+                xhr.onload = function() {
+                    try {
+                        var data = JSON.parse(xhr.responseText || '{}');
+                        if (xhr.status >= 200 && xhr.status < 300 && data.success) resolve(data);
+                        else reject(new Error(data.error || ('Upload failed (HTTP ' + xhr.status + ')'));
+                    } catch (err) { reject(new Error('Invalid server response')); }
+                };
+                xhr.onerror = function() { reject(new Error('Network error during upload')); };
+                xhr.ontimeout = function() { reject(new Error('Upload timed out')); };
+                xhr.send(file);
+            });
+        }
+
         async function startUpload() {
             var title = document.getElementById('videoTitle').value.trim();
             var category = document.getElementById('videoCategory').value;
@@ -1102,7 +1013,7 @@
                 if (contentType === 'iframe') {
                     var iframeUrl = document.getElementById('iframeUrl').value.trim();
                     var iframeThumb = document.getElementById('iframeThumbnail').value.trim();
-                    if (!iframeUrl) { showToast('Iframe URL is required', 'error'); return; }
+                    if (!iframeUrl) { showToast('Iframe URL is required', 'error'); uploadBtn.disabled = false; uploadBtn.innerHTML = '<i class="fas fa-upload"></i> Publish Content'; return; }
                     body.videoUrl = iframeUrl;
                     body.thumbnail = iframeThumb;
                     var res = await safeFetch(CONFIG.apiEndpoint + '/creator/upload/video', {
@@ -1114,67 +1025,39 @@
                     else showToast(data.error || 'Upload failed', 'error');
                 } else {
                     var videoFile = document.getElementById('videoFile').files[0];
-                    if (!videoFile) { showToast('Video file is required', 'error'); return; }
-
-                    // FIX #1c: upload video via XHR with progress + no timeout
-                    var progressBox    = document.getElementById('videoProgress');
-                    var progressFill   = document.getElementById('videoProgressFill');
-                    var progressText   = document.getElementById('videoProgressText');
-                    var progressStatus = document.getElementById('videoProgressStatus');
-                    progressBox.classList.add('active');
-                    progressFill.style.width = '0%';
-                    progressText.textContent = '0%';
-                    progressStatus.textContent = 'Uploading video...';
-
-                    var formData = new FormData();
-                    formData.append('file', videoFile);
-                    formData.append('path', 'videos');
-                    formData.append('filename', Date.now() + '_' + videoFile.name.replace(/[^a-zA-Z0-9._-]/g, ''));
-
-                    var uploadData;
-                    try {
-                        uploadData = await uploadWithProgress(
-                            CONFIG.apiEndpoint + '/upload/file', formData, token,
-                            function(pct) {
-                                progressFill.style.width = pct + '%';
-                                progressText.textContent = pct + '%';
-                            }
-                        );
-                    } finally {
-                        progressBox.classList.remove('active');
-                    }
-                    if (!uploadData || !uploadData.success) {
-                        showToast('Video upload failed: ' + ((uploadData && uploadData.error) || 'unknown error'), 'error');
-                        return;
-                    }
+                    if (!videoFile) { showToast('Video file is required', 'error'); uploadBtn.disabled = false; uploadBtn.innerHTML = '<i class="fas fa-upload"></i> Publish Content'; return; }
+                    document.getElementById('videoProgress').classList.add('active');
+                    var videoFilename = Date.now() + '_' + videoFile.name.replace(/[^a-zA-Z0-9._-]/g, '');
+                    var uploadData = await uploadFileWithProgress(
+                        CONFIG.apiEndpoint + '/upload/stream?path=videos&filename=' + encodeURIComponent(videoFilename),
+                        videoFile,
+                        videoFile.type || 'video/mp4',
+                        token,
+                        function(percent) {
+                            document.getElementById('videoProgressFill').style.width = percent + '%';
+                            document.getElementById('videoProgressText').textContent = percent + '%';
+                        }
+                    );
+                    document.getElementById('videoProgress').classList.remove('active');
+                    if (!uploadData.success) { showToast('Video upload failed', 'error'); uploadBtn.disabled = false; uploadBtn.innerHTML = '<i class="fas fa-upload"></i> Publish Content'; return; }
                     body.videoUrl = uploadData.url;
                     body.duration = window.uploadVideoDuration || '0:00';
 
-                    // Thumbnail upload — also via XHR
                     var thumbFile = document.getElementById('thumbFile').files[0];
                     if (thumbFile) {
-                        var tBox = document.getElementById('thumbProgress');
-                        var tFill = document.getElementById('thumbProgressFill');
-                        var tText = document.getElementById('thumbProgressText');
-                        var tStatus = document.getElementById('thumbProgressStatus');
-                        tBox.classList.add('active');
-                        tFill.style.width = '0%';
-                        tText.textContent = '0%';
-                        tStatus.textContent = 'Uploading thumbnail...';
-                        var thumbForm = new FormData();
-                        thumbForm.append('file', thumbFile);
-                        thumbForm.append('path', 'thumbnails');
-                        thumbForm.append('filename', 'thumb_' + Date.now() + '.jpg');
-                        var thumbData;
-                        try {
-                            thumbData = await uploadWithProgress(
-                                CONFIG.apiEndpoint + '/upload/file', thumbForm, token,
-                                function(pct) { tFill.style.width = pct + '%'; tText.textContent = pct + '%'; }
-                            );
-                        } finally {
-                            tBox.classList.remove('active');
-                        }
-                        if (thumbData && thumbData.success) body.thumbnail = thumbData.url;
+                        document.getElementById('thumbProgress').classList.add('active');
+                        var thumbData = await uploadFileWithProgress(
+                            CONFIG.apiEndpoint + '/upload/stream?path=thumbnails&filename=' + encodeURIComponent('thumb_' + Date.now() + '.jpg'),
+                            thumbFile,
+                            thumbFile.type || 'image/jpeg',
+                            token,
+                            function(percent) {
+                                document.getElementById('thumbProgressFill').style.width = percent + '%';
+                                document.getElementById('thumbProgressText').textContent = percent + '%';
+                            }
+                        );
+                        document.getElementById('thumbProgress').classList.remove('active');
+                        if (thumbData.success) body.thumbnail = thumbData.url;
                     } else if (selectedThumbnailIndex >= 0 && currentThumbnails[selectedThumbnailIndex]) {
                         var dataUrl = currentThumbnails[selectedThumbnailIndex];
                         var byteString = atob(dataUrl.split(',')[1]);
@@ -1183,16 +1066,15 @@
                         var ia = new Uint8Array(ab);
                         for (var i = 0; i < byteString.length; i++) ia[i] = byteString.charCodeAt(i);
                         var thumbBlob = new Blob([ab], { type: mimeString });
-                        var genForm = new FormData();
-                        genForm.append('file', thumbBlob, 'thumb_' + Date.now() + '.jpg');
-                        genForm.append('path', 'thumbnails');
-                        var genData = await uploadWithProgress(
-                            CONFIG.apiEndpoint + '/upload/file', genForm, token, null
+                        var genRes = await safeFetch(
+                            CONFIG.apiEndpoint + '/upload/stream?path=thumbnails&filename=' + encodeURIComponent('thumb_' + Date.now() + '.jpg'),
+                            { method: 'POST', headers: { 'X-Creator-Token': token, 'Content-Type': 'image/jpeg' }, body: thumbBlob },
+                            60000
                         );
-                        if (genData && genData.success) body.thumbnail = genData.url;
+                        var genData = await genRes.json();
+                        if (genData.success) body.thumbnail = genData.url;
                     }
 
-                    // Metadata POST — small JSON body, safeFetch's 15s timeout is fine
                     var endpoint = contentType === 'short' ? '/creator/upload/short' : '/creator/upload/video';
                     var res = await safeFetch(CONFIG.apiEndpoint + endpoint, {
                         method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Creator-Token': token },
@@ -1210,8 +1092,6 @@
             }
         }
 
-        // FIX: also clears the generated thumbnail gallery so the next upload
-        // starts clean (previously stale thumbnails leaked between uploads).
         function resetUploadForm() {
             document.getElementById('videoTitle').value = '';
             document.getElementById('videoDescription').value = '';
@@ -1221,12 +1101,15 @@
             document.getElementById('thumbFile').value = '';
             document.getElementById('newTagInput').value = '';
             window.uploadVideoDuration = null;
+            var _pv = document.getElementById('videoPreviewPlayer');
+            _pv.pause();
+            _pv.removeAttribute('src');
+            _pv.load();
+            if (window._previewObjectUrl) { URL.revokeObjectURL(window._previewObjectUrl); window._previewObjectUrl = null; }
+            document.getElementById('videoPreviewGroup').classList.add('hidden');
             selectedTags = [];
             document.getElementById('videoTags').value = '';
             renderTagsList();
-            document.getElementById('thumbGallery').innerHTML = '';
-            currentThumbnails = [];
-            selectedThumbnailIndex = -1;
             selectType('video');
         }
 
