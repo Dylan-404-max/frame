@@ -5,20 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=no">
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#0a0a0a">
-
-    <!-- Security: Content Security Policy -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com https://cdn.fluidplayer.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.fluidplayer.com; img-src * data: blob:; media-src * blob:; connect-src * data:; font-src https://cdnjs.cloudflare.com; frame-src *; object-src 'none'; base-uri 'self';">
-    <!-- Security: Prevent iframe embedding (Clickjacking) -->
     <meta http-equiv="X-Frame-Options" content="DENY">
-    <!-- Security: Referrer Policy -->
     <meta name="referrer" content="strict-origin-when-cross-origin">
 
-    <title id="pageTitle">Creator Studio - Xplitleaks</title>
+    <title id="pageTitle">Creator Studio - Raw-Frame</title>
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-    <!-- Site Config -->
     <script src="site-config.js"></script>
 
     <style>
@@ -43,42 +38,15 @@
             --radius-sm: 8px;
             --shadow: 0 4px 20px rgba(0,0,0,0.4);
         }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            -webkit-tap-highlight-color: transparent;
-        }
-
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
         html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif; background-color: var(--bg-body); color: var(--text-main); min-height: 100vh; line-height: 1.5; -webkit-font-smoothing: antialiased; }
 
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
-            background-color: var(--bg-body);
-            color: var(--text-main);
-            min-height: 100vh;
-            line-height: 1.5;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        /* Auth Screen */
-        .auth-screen {
-            position: fixed; inset: 0; background: var(--bg-body);
-            display: flex; justify-content: center; align-items: center;
-            z-index: 9999; padding: 20px;
-        }
-        .auth-card {
-            background: var(--bg-card); border: 1px solid var(--border);
-            border-radius: var(--radius); padding: 2rem;
-            width: 100%; max-width: 420px; text-align: center; box-shadow: var(--shadow);
-        }
-        .auth-logo {
-            font-size: 2rem; font-weight: bold;
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-            background-clip: text; margin-bottom: 0.5rem;
-        }
+        .auth-screen { position: fixed; inset: 0; background: var(--bg-body); display: flex; justify-content: center; align-items: center; z-index: 9999; padding: 20px; }
+        .auth-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem; width: 100%; max-width: 420px; text-align: center; box-shadow: var(--shadow); }
+        .auth-logo-img { display: flex; justify-content: center; margin-bottom: 8px; }
+        .auth-logo-img img, .auth-logo-img svg { height: 48px; width: auto; max-width: 160px; object-fit: contain; }
+        .auth-logo { font-size: 2rem; font-weight: bold; background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 0.5rem; }
         .auth-subtitle { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem; }
         .auth-tabs { display: flex; gap: 0.25rem; margin-bottom: 1.5rem; background: rgba(255,255,255,0.03); padding: 4px; border-radius: var(--radius-sm); }
         .auth-tab { flex: 1; padding: 0.75rem; border: none; background: transparent; color: var(--text-muted); border-radius: var(--radius-sm); cursor: pointer; font-weight: 500; font-size: 0.9rem; transition: all 0.2s; }
@@ -87,47 +55,32 @@
         .form-group { margin-bottom: 1rem; text-align: left; }
         .form-group label { display: block; margin-bottom: 0.5rem; color: var(--text-muted); font-size: 0.85rem; font-weight: 500; }
         .form-group label .required { color: var(--primary); margin-left: 2px; }
-        .form-control {
-            width: 100%; padding: 0.875rem 1rem; background: rgba(255,255,255,0.03);
-            border: 1px solid var(--border); color: var(--text-main);
-            border-radius: var(--radius-sm); font-size: 1rem; transition: all 0.2s;
-        }
+        .form-control { width: 100%; padding: 0.875rem 1rem; background: rgba(255,255,255,0.03); border: 1px solid var(--border); color: var(--text-main); border-radius: var(--radius-sm); font-size: 1rem; transition: all 0.2s; }
         .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(255,0,80,0.1); }
         select.form-control { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23888' d='M6 8L1 3h10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
         select.form-control option { background: var(--bg-card); color: var(--text-main); }
 
-        .btn {
-            width: 100%; padding: 0.875rem; background: var(--primary); color: white;
-            border: none; border-radius: var(--radius-sm); font-size: 1rem; font-weight: 600;
-            cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 0.5rem;
-        }
+        .btn { width: 100%; padding: 0.875rem; background: var(--primary); color: white; border: none; border-radius: var(--radius-sm); font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
         .btn:hover { background: var(--primary-hover); transform: translateY(-1px); }
         .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 
-        /* App Header */
         .app-header { position: sticky; top: 0; z-index: 100; background: rgba(10,10,10,0.9); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); }
         .header-inner { max-width: 1400px; margin: 0 auto; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
-        .logo {
-            font-size: 1.4rem; font-weight: bold;
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-            background-clip: text; text-decoration: none; animation: gradient 3s ease infinite;
-            background-size: 200% 200%;
-        }
+        .logo-container { display: flex; align-items: center; gap: 8px; text-decoration: none; }
+        .logo-container img, .logo-container svg { height: 32px; width: auto; max-width: 140px; object-fit: contain; }
+        .logo { font-size: 1.4rem; font-weight: bold; background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; text-decoration: none; animation: gradient 3s ease infinite; background-size: 200% 200%; }
         @keyframes gradient { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
         .header-actions { display: flex; align-items: center; gap: 8px; }
         .header-btn { width: 40px; height: 40px; border-radius: 50%; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-main); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1rem; transition: all 0.2s; }
         .header-btn:hover { background: var(--primary); border-color: var(--primary); }
         .user-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--secondary)); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1rem; color: white; }
 
-        /* Bottom Nav */
         .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 100; background: rgba(10,10,10,0.95); backdrop-filter: blur(20px); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); }
         .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px; background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 0.7rem; transition: color 0.2s; }
         .nav-item i { font-size: 1.3rem; }
         .nav-item.active { color: var(--primary); }
         @media (min-width: 1024px) { .bottom-nav { display: none; } }
 
-        /* Sidebar */
         .sidebar { display: none; }
         @media (min-width: 1024px) {
             .sidebar { display: flex; flex-direction: column; gap: 4px; width: 240px; padding: 16px; position: fixed; left: 0; top: 65px; bottom: 0; overflow-y: auto; }
@@ -139,7 +92,6 @@
             .sidebar-label { padding: 8px 16px; font-size: 0.75rem; text-transform: uppercase; color: var(--text-dim); font-weight: 600; letter-spacing: 0.5px; }
         }
 
-        /* Main Layout */
         .app-container { display: none; max-width: 1400px; margin: 0 auto; padding-bottom: 80px; }
         .app-container.active { display: block; }
         @media (min-width: 1024px) { .app-container { margin-left: 240px; padding: 24px; padding-bottom: 24px; } }
@@ -152,7 +104,6 @@
         @media (min-width: 1024px) { .section-title { padding: 0; } }
         .section-title i { color: var(--primary); }
 
-        /* Stats Grid */
         .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 24px; padding: 0 16px; }
         @media (min-width: 640px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
         @media (min-width: 1024px) { .stats-grid { padding: 0; } }
@@ -167,7 +118,6 @@
         .chart-card h3 i { color: var(--primary); }
         .chart-container { position: relative; height: 250px; }
 
-        /* Upload Section */
         .upload-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); margin: 0 16px 20px; overflow: hidden; }
         @media (min-width: 1024px) { .upload-card { margin: 0 0 20px; } }
         .upload-card-header { padding: 20px 24px; border-bottom: 1px solid var(--border); background: var(--bg-elevated); }
@@ -193,6 +143,7 @@
         .upload-area .file-name { color: var(--text-main); font-weight: 600; margin-bottom: 4px; }
         .upload-area .file-size { font-size: 0.8rem; color: var(--text-muted); }
 
+        /* Thumbnail gallery — each cell sizes to the video's native aspect ratio */
         .thumb-gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; align-items: start; }
         @media (min-width: 640px) { .thumb-gallery { grid-template-columns: repeat(5, 1fr); } }
         .thumb-option { position: relative; border-radius: var(--radius-sm); overflow: hidden; cursor: pointer; border: 2px solid var(--border); transition: all 0.2s; background: #000; }
@@ -220,7 +171,6 @@
         .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--secondary)); width: 0%; transition: width 0.3s ease; border-radius: 3px; }
         .progress-text { display: flex; justify-content: space-between; margin-top: 8px; font-size: 0.85rem; color: var(--text-muted); }
 
-        /* Tags Input */
         .tags-input-container { position: relative; }
         .tags-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
         .tag-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: var(--primary-light); color: var(--primary); border-radius: 20px; font-size: 0.8rem; font-weight: 500; cursor: pointer; transition: all 0.2s; }
@@ -228,11 +178,9 @@
         .tag-chip.selected { background: var(--primary); color: white; }
         .tag-chip .remove-tag { font-size: 0.7rem; opacity: 0.7; }
         .tag-chip.selected .remove-tag { opacity: 1; }
-
         .tag-input-wrapper { display: flex; gap: 8px; margin-top: 8px; }
         .tag-input-wrapper input { flex: 1; }
 
-        /* Content Grid */
         .content-toolbar { display: flex; align-items: center; justify-content: space-between; padding: 0 16px; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
         @media (min-width: 1024px) { .content-toolbar { padding: 0; } }
         .toolbar-left { display: flex; align-items: center; gap: 8px; }
@@ -267,7 +215,6 @@
         .empty-state i { font-size: 3rem; margin-bottom: 16px; color: var(--text-dim); }
         .empty-state h3 { color: var(--text-main); margin-bottom: 8px; }
 
-        /* Confirm Modal */
         .modal-overlay { position: fixed; inset: 0; z-index: 2000; background: rgba(0,0,0,0.85); backdrop-filter: blur(5px); display: none; justify-content: center; align-items: center; padding: 20px; }
         .modal-overlay.active { display: flex; }
         .modal-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; width: 100%; max-width: 400px; text-align: center; }
@@ -282,7 +229,6 @@
         .modal-actions .btn-danger { background: var(--error); }
         .modal-actions .btn-danger:hover { background: #ff6666; }
 
-        /* Toasts */
         .toast-container { position: fixed; top: 80px; right: 16px; z-index: 10000; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
         .toast { background: var(--bg-card); border: 1px solid var(--border); border-left: 4px solid var(--primary); padding: 14px 20px; border-radius: var(--radius-sm); box-shadow: var(--shadow); animation: slideIn 0.3s ease; min-width: 300px; max-width: 400px; pointer-events: auto; font-size: 0.9rem; display: flex; align-items: center; gap: 10px; }
         .toast.success { border-left-color: var(--success); }
@@ -293,7 +239,6 @@
 
         footer { background: var(--bg-body); border-top: 1px solid var(--border); padding: 32px 20px; margin-top: 40px; text-align: center; color: var(--text-muted); font-size: 0.85rem; }
         @media (max-width: 1023px) { footer { margin-bottom: 80px; } }
-
         .hidden { display: none !important; }
     </style>
 <base target="_blank">
@@ -303,7 +248,8 @@
     <!-- Auth Screen -->
     <div id="authScreen" class="auth-screen">
         <div class="auth-card">
-            <div class="auth-logo" id="authLogo">Xplitleaks</div>
+            <div id="authLogoImg" class="auth-logo-img hidden"></div>
+            <div class="auth-logo" id="authLogo">Raw-Frame</div>
             <p class="auth-subtitle">Creator Studio</p>
 
             <div class="auth-tabs">
@@ -346,7 +292,10 @@
     <div id="mainApp" class="app-container">
         <header class="app-header">
             <div class="header-inner">
-                <a href="index.html" class="logo" id="appLogo">Xplitleaks</a>
+                <a href="index.html" class="logo-container">
+                    <div id="appLogoImg" class="hidden"></div>
+                    <span class="logo" id="appLogo">Raw-Frame</span>
+                </a>
                 <div class="header-actions">
                     <a href="index.html" class="header-btn" title="Home"><i class="fas fa-home"></i></a>
                     <div class="user-avatar" id="userAvatar">U</div>
@@ -365,80 +314,31 @@
         </nav>
 
         <div class="main-content">
-
-            <!-- Dashboard Section -->
             <section id="dashboardSection" class="section active">
                 <h2 class="section-title"><i class="fas fa-chart-line"></i> Dashboard</h2>
                 <div class="stats-grid">
-                    <div class="stat-card">
-                        <div class="stat-icon"><i class="fas fa-video"></i></div>
-                        <div class="stat-info"><div class="stat-value" id="statVideos">0</div><div class="stat-label">Videos</div></div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-icon"><i class="fas fa-mobile-alt"></i></div>
-                        <div class="stat-info"><div class="stat-value" id="statShorts">0</div><div class="stat-label">Shorts</div></div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-icon"><i class="fas fa-eye"></i></div>
-                        <div class="stat-info"><div class="stat-value" id="statViews">0</div><div class="stat-label">Real Views</div></div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-icon"><i class="fas fa-heart"></i></div>
-                        <div class="stat-info"><div class="stat-value" id="statLikes">0</div><div class="stat-label">Likes</div></div>
-                    </div>
+                    <div class="stat-card"><div class="stat-icon"><i class="fas fa-video"></i></div><div class="stat-info"><div class="stat-value" id="statVideos">0</div><div class="stat-label">Videos</div></div></div>
+                    <div class="stat-card"><div class="stat-icon"><i class="fas fa-mobile-alt"></i></div><div class="stat-info"><div class="stat-value" id="statShorts">0</div><div class="stat-label">Shorts</div></div></div>
+                    <div class="stat-card"><div class="stat-icon"><i class="fas fa-eye"></i></div><div class="stat-info"><div class="stat-value" id="statViews">0</div><div class="stat-label">Real Views</div></div></div>
+                    <div class="stat-card"><div class="stat-icon"><i class="fas fa-heart"></i></div><div class="stat-info"><div class="stat-value" id="statLikes">0</div><div class="stat-label">Likes</div></div></div>
                 </div>
-                <div class="chart-card">
-                    <h3><i class="fas fa-chart-area"></i> Views Over Time</h3>
-                    <div class="chart-container"><canvas id="viewsChart"></canvas></div>
-                </div>
-                <div class="chart-card">
-                    <h3><i class="fas fa-chart-pie"></i> Content Performance</h3>
-                    <div class="chart-container"><canvas id="performanceChart"></canvas></div>
-                </div>
+                <div class="chart-card"><h3><i class="fas fa-chart-area"></i> Views Over Time</h3><div class="chart-container"><canvas id="viewsChart"></canvas></div></div>
+                <div class="chart-card"><h3><i class="fas fa-chart-pie"></i> Content Performance</h3><div class="chart-container"><canvas id="performanceChart"></canvas></div></div>
             </section>
 
-            <!-- Upload Section -->
             <section id="uploadSection" class="section">
                 <h2 class="section-title"><i class="fas fa-cloud-upload-alt"></i> Upload Content</h2>
-
                 <div class="upload-card">
-                    <div class="upload-card-header">
-                        <h3><i class="fas fa-layer-group"></i> Choose Content Type</h3>
-                    </div>
+                    <div class="upload-card-header"><h3><i class="fas fa-layer-group"></i> Choose Content Type</h3></div>
                     <div class="upload-card-body">
                         <div class="type-grid">
-                            <div class="type-option active" onclick="selectType('video')" id="typeVideo">
-                                <i class="fas fa-video"></i>
-                                <span class="type-name">Video</span>
-                                <span class="type-desc">Long-form content</span>
-                            </div>
-                            <div class="type-option" onclick="selectType('short')" id="typeShort">
-                                <i class="fas fa-mobile-alt"></i>
-                                <span class="type-name">Short</span>
-                                <span class="type-desc">Vertical short-form</span>
-                            </div>
-                            <div class="type-option" onclick="selectType('iframe')" id="typeIframe">
-                                <i class="fas fa-globe"></i>
-                                <span class="type-name">Iframe</span>
-                                <span class="type-desc">Embed from web</span>
-                            </div>
+                            <div class="type-option active" onclick="selectType('video')" id="typeVideo"><i class="fas fa-video"></i><span class="type-name">Video</span><span class="type-desc">Long-form content</span></div>
+                            <div class="type-option" onclick="selectType('short')" id="typeShort"><i class="fas fa-mobile-alt"></i><span class="type-name">Short</span><span class="type-desc">Short-form (any aspect)</span></div>
+                            <div class="type-option" onclick="selectType('iframe')" id="typeIframe"><i class="fas fa-globe"></i><span class="type-name">Iframe</span><span class="type-desc">Embed from web</span></div>
                         </div>
-
                         <input type="hidden" id="contentType" value="video">
-
-                        <!-- Common Fields -->
-                        <div class="form-group">
-                            <label>Title <span class="required">*</span></label>
-                            <input type="text" id="videoTitle" class="form-control" placeholder="Enter a catchy title..." required>
-                        </div>
-
-                        <!-- Category Selection -->
-                        <div class="form-group">
-                            <label>Category</label>
-                            <select id="videoCategory" class="form-control"></select>
-                        </div>
-
-                        <!-- Tags Selection -->
+                        <div class="form-group"><label>Title <span class="required">*</span></label><input type="text" id="videoTitle" class="form-control" placeholder="Enter a catchy title..." required></div>
+                        <div class="form-group"><label>Category</label><select id="videoCategory" class="form-control"></select></div>
                         <div class="form-group">
                             <label>Tags</label>
                             <div class="tags-input-container">
@@ -447,22 +347,13 @@
                                     <input type="text" id="newTagInput" class="form-control" placeholder="Add new tag and press Enter">
                                     <button type="button" class="btn" style="width:auto; padding: 0.5rem 1rem;" onclick="addNewTag()">Add</button>
                                 </div>
-                                <p class="text-muted text-sm mt-2" style="color:var(--text-muted); font-size:0.8rem;">
-                                    <i class="fas fa-info-circle"></i> Click to select existing tags. Type to create new ones.
-                                </p>
+                                <p class="text-muted text-sm mt-2" style="color:var(--text-muted); font-size:0.8rem;"><i class="fas fa-info-circle"></i> Click to select existing tags. Type to create new ones.</p>
                                 <input type="hidden" id="videoTags" value="">
                                 <div class="tags-list" id="selectedTagsList" style="margin-top:8px;"></div>
                             </div>
                         </div>
-
-                        <div class="form-group" id="descriptionGroup">
-                            <label>Description</label>
-                            <textarea id="videoDescription" class="form-control" rows="3" placeholder="Describe your content..."></textarea>
-                        </div>
-
+                        <div class="form-group" id="descriptionGroup"><label>Description</label><textarea id="videoDescription" class="form-control" rows="3" placeholder="Describe your content..."></textarea></div>
                         <div class="divider" style="height:1px; background:var(--border); margin:24px 0;"></div>
-
-                        <!-- Video Upload -->
                         <div id="videoUploadSection">
                             <div class="form-group">
                                 <label>Video File <span class="required">*</span></label>
@@ -470,23 +361,17 @@
                                     <i class="fas fa-cloud-upload-alt" id="videoIcon"></i>
                                     <p class="file-name" id="videoFileName">Click or drag video file here</p>
                                     <p class="file-size" id="videoFileSize">MP4, MKV, WebM (Max 2GB)</p>
-                                    <input type="file" id="videoFile" class="hidden" accept="video/*" required>
+                                    <input type="file" id="videoFile" class="hidden" accept="video/*">
                                 </div>
-
                                 <div class="progress-container" id="videoProgress">
                                     <div class="progress-bar"><div class="progress-fill" id="videoProgressFill"></div></div>
-                                    <div class="progress-text">
-                                        <span id="videoProgressText">0%</span>
-                                        <span id="videoProgressStatus">Uploading...</span>
-                                    </div>
+                                    <div class="progress-text"><span id="videoProgressText">0%</span><span id="videoProgressStatus">Uploading...</span></div>
                                 </div>
                             </div>
-
                             <div class="form-group" id="thumbGalleryGroup">
-                                <label>Choose Thumbnail <span style="color:var(--text-muted);">(select one)</span></label>
+                                <label>Choose Thumbnail <span style="color:var(--text-muted);">(native aspect ratio preserved)</span></label>
                                 <div class="thumb-gallery" id="thumbGallery"></div>
                             </div>
-
                             <div class="form-group">
                                 <label>Or upload custom thumbnail</label>
                                 <div class="upload-area" id="thumbUploadArea" onclick="document.getElementById('thumbFile').click()">
@@ -497,88 +382,51 @@
                                 </div>
                                 <div class="progress-container" id="thumbProgress">
                                     <div class="progress-bar"><div class="progress-fill" id="thumbProgressFill"></div></div>
-                                    <div class="progress-text">
-                                        <span id="thumbProgressText">0%</span>
-                                        <span id="thumbProgressStatus">Uploading...</span>
-                                    </div>
+                                    <div class="progress-text"><span id="thumbProgressText">0%</span><span id="thumbProgressStatus">Uploading...</span></div>
                                 </div>
                             </div>
                         </div>
-
-                        <!-- Iframe Section -->
                         <div id="iframeUploadSection" class="hidden">
                             <div class="iframe-section">
-                                <div class="iframe-section-header">
-                                    <i class="fas fa-code"></i>
-                                    <h4>Embed Video from Another Site</h4>
-                                </div>
+                                <div class="iframe-section-header"><i class="fas fa-code"></i><h4>Embed Video from Another Site</h4></div>
                                 <div class="form-group" style="margin-bottom:0;">
                                     <label>Video URL or Embed Code <span class="required">*</span></label>
-                                    <div class="iframe-input-wrapper">
-                                        <input type="text" id="iframeUrl" class="form-control" placeholder="https://example.com/embed/... or paste iframe src URL">
-                                    </div>
-                                    <p class="text-muted text-sm mt-2" style="color:var(--text-muted); font-size:0.8rem;">
-                                        <i class="fas fa-info-circle"></i> Paste the direct embed URL. Supports any site that provides iframe embeds.
-                                    </p>
+                                    <div class="iframe-input-wrapper"><input type="text" id="iframeUrl" class="form-control" placeholder="https://example.com/embed/... or paste iframe src URL"></div>
+                                    <p class="text-muted text-sm mt-2" style="color:var(--text-muted); font-size:0.8rem;"><i class="fas fa-info-circle"></i> Paste the direct embed URL. Supports any site that provides iframe embeds.</p>
                                 </div>
-                                <div class="iframe-preview" id="iframePreview">
-                                    <iframe id="iframePreviewFrame" allowfullscreen></iframe>
-                                </div>
+                                <div class="iframe-preview" id="iframePreview"><iframe id="iframePreviewFrame" allowfullscreen></iframe></div>
                             </div>
-
-                            <div class="form-group">
-                                <label>Thumbnail URL <span style="color:var(--text-muted);">(optional)</span></label>
-                                <input type="url" id="iframeThumbnail" class="form-control" placeholder="https://example.com/thumbnail.jpg">
-                            </div>
+                            <div class="form-group"><label>Thumbnail URL <span style="color:var(--text-muted);">(optional)</span></label><input type="url" id="iframeThumbnail" class="form-control" placeholder="https://example.com/thumbnail.jpg"></div>
                         </div>
-
-                        <button class="btn" id="uploadBtn" onclick="startUpload()">
-                            <i class="fas fa-upload"></i> Publish Content
-                        </button>
+                        <button class="btn" id="uploadBtn" onclick="startUpload()"><i class="fas fa-upload"></i> Publish Content</button>
                     </div>
                 </div>
             </section>
 
-            <!-- My Videos Section -->
             <section id="myVideosSection" class="section">
                 <h2 class="section-title"><i class="fas fa-video"></i> My Videos</h2>
-                <div class="content-toolbar">
-                    <div class="toolbar-left">
-                        <button class="batch-btn" onclick="toggleBatchMode('videos')"><i class="fas fa-check-square"></i> Select</button>
-                    </div>
-                </div>
+                <div class="content-toolbar"><div class="toolbar-left"><button class="batch-btn" onclick="toggleBatchMode('videos')"><i class="fas fa-check-square"></i> Select</button></div></div>
                 <div class="batch-bar" id="videosBatchBar">
                     <span id="videosSelectedCount" style="font-size:0.875rem; color:var(--text-muted);">0 selected</span>
                     <button class="batch-btn danger" onclick="batchDelete('videos')"><i class="fas fa-trash"></i> Delete</button>
                     <button class="batch-btn" onclick="cancelBatchMode('videos')"><i class="fas fa-times"></i> Cancel</button>
                 </div>
-                <div id="videosGrid" class="content-grid">
-                    <div class="empty-state"><div class="loading-spinner" style="width:36px;height:36px;margin-bottom:16px;"></div><p>Loading videos...</p></div>
-                </div>
+                <div id="videosGrid" class="content-grid"><div class="empty-state"><div class="loading-spinner" style="width:36px;height:36px;margin-bottom:16px;"></div><p>Loading videos...</p></div></div>
             </section>
 
-            <!-- My Shorts Section -->
             <section id="myShortsSection" class="section">
                 <h2 class="section-title"><i class="fas fa-mobile-alt"></i> My Shorts</h2>
-                <div class="content-toolbar">
-                    <div class="toolbar-left">
-                        <button class="batch-btn" onclick="toggleBatchMode('shorts')"><i class="fas fa-check-square"></i> Select</button>
-                    </div>
-                </div>
+                <div class="content-toolbar"><div class="toolbar-left"><button class="batch-btn" onclick="toggleBatchMode('shorts')"><i class="fas fa-check-square"></i> Select</button></div></div>
                 <div class="batch-bar" id="shortsBatchBar">
                     <span id="shortsSelectedCount" style="font-size:0.875rem; color:var(--text-muted);">0 selected</span>
                     <button class="batch-btn danger" onclick="batchDelete('shorts')"><i class="fas fa-trash"></i> Delete</button>
                     <button class="batch-btn" onclick="cancelBatchMode('shorts')"><i class="fas fa-times"></i> Cancel</button>
                 </div>
-                <div id="shortsGrid" class="content-grid">
-                    <div class="empty-state"><div class="loading-spinner" style="width:36px;height:36px;margin-bottom:16px;"></div><p>Loading shorts...</p></div>
-                </div>
+                <div id="shortsGrid" class="content-grid"><div class="empty-state"><div class="loading-spinner" style="width:36px;height:36px;margin-bottom:16px;"></div><p>Loading shorts...</p></div></div>
             </section>
-
         </div>
     </div>
 
-    <!-- Bottom Nav -->
     <nav class="bottom-nav" id="bottomNav">
         <button class="nav-item active" onclick="switchSection('dashboard')" data-section="dashboard"><i class="fas fa-chart-line"></i><span>Dashboard</span></button>
         <button class="nav-item" onclick="switchSection('upload')" data-section="upload"><i class="fas fa-cloud-upload-alt"></i><span>Upload</span></button>
@@ -586,7 +434,6 @@
         <button class="nav-item" onclick="switchSection('myShorts')" data-section="myShorts"><i class="fas fa-mobile-alt"></i><span>Shorts</span></button>
     </nav>
 
-    <!-- Confirm Delete Modal -->
     <div class="modal-overlay" id="deleteModal">
         <div class="modal-box">
             <div class="warning-icon"><i class="fas fa-exclamation-triangle"></i></div>
@@ -599,22 +446,17 @@
         </div>
     </div>
 
-    <!-- Toast Container -->
     <div class="toast-container" id="toastContainer"></div>
 
-    <footer>
-        <p> Xplitleaks Creator Studio. All rights reserved.</p>
-    </footer>
+    <footer><p>&copy; Raw-Frame Creator Studio. All rights reserved.</p></footer>
 
     <script>
-        // ===== Disable console on non-localhost =====
         (function() {
             if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
                 console.log = function(){}; console.error = function(){}; console.warn = function(){};
             }
         })();
 
-        // ===== CONFIG =====
         const CONFIG = {
             apiEndpoint: (typeof SITE_CONFIG !== 'undefined') ? SITE_CONFIG.apiEndpoint : 'https://xplitleaks-api.dylancoral.workers.dev/api',
             sessionId: sessionStorage.getItem('sessionId') || generateSessionId()
@@ -630,13 +472,10 @@
         var batchMode = { videos: false, shorts: false };
         var selectedItems = { videos: new Set(), shorts: new Set() };
         var deleteCallback = null;
-
-        // ===== CATEGORIES & TAGS =====
         var availableCategories = [];
         var availableTags = [];
         var selectedTags = [];
 
-        // ===== INIT =====
         document.addEventListener('DOMContentLoaded', async function() {
             await loadSiteConfig();
             await loadCategoriesAndTags();
@@ -647,27 +486,52 @@
             setupTagInput();
         });
 
-        function generateSessionId() {
-            return 'sess_' + Math.random().toString(36).substr(2, 9) + '_' + Date.now();
-        }
+        function generateSessionId() { return 'sess_' + Math.random().toString(36).substr(2, 9) + '_' + Date.now(); }
 
-        // ===== SAFE FETCH =====
-        async function safeFetch(url, options) {
+        // FIX #1a: timeout is now configurable. Pass 0 to disable (used for large uploads).
+        async function safeFetch(url, options, timeoutMs) {
+            if (timeoutMs === undefined) timeoutMs = 15000;
             if (!navigator.onLine) throw new Error('You are currently offline.');
             var controller = new AbortController();
-            var timeoutId = setTimeout(function() { controller.abort(); }, 15000);
+            var timeoutId = timeoutMs > 0 ? setTimeout(function() { controller.abort(); }, timeoutMs) : null;
             try {
-                var response = await fetch(url, Object.assign({}, options || {}, { signal: controller.signal }));
-                clearTimeout(timeoutId);
+                var opts = Object.assign({}, options || {});
+                if (timeoutMs > 0) opts.signal = controller.signal;
+                var response = await fetch(url, opts);
+                if (timeoutId) clearTimeout(timeoutId);
                 return response;
             } catch (error) {
-                clearTimeout(timeoutId);
+                if (timeoutId) clearTimeout(timeoutId);
                 if (error.name === 'AbortError') throw new Error('Request timed out.');
                 throw error;
             }
         }
 
-        // ===== SITE CONFIG =====
+        // FIX #1b: XHR-based upload helper. No client-side timeout, real progress events.
+        function uploadWithProgress(url, formData, token, onProgress) {
+            return new Promise(function(resolve, reject) {
+                var xhr = new XMLHttpRequest();
+                xhr.open('POST', url, true);
+                if (token) xhr.setRequestHeader('X-Creator-Token', token);
+                xhr.timeout = 0;
+                xhr.upload.onprogress = function(e) {
+                    if (e.lengthComputable && onProgress) {
+                        onProgress(Math.round(e.loaded / e.total * 100));
+                    }
+                };
+                xhr.onload = function() {
+                    var data = null;
+                    try { data = JSON.parse(xhr.responseText); } catch (err) {}
+                    if (xhr.status >= 200 && xhr.status < 300) resolve(data || { success: true });
+                    else reject(new Error((data && data.error) || ('Upload failed (' + xhr.status + ')')));
+                };
+                xhr.onerror = function() { reject(new Error('Network error during upload')); };
+                xhr.ontimeout = function() { reject(new Error('Upload timed out')); };
+                xhr.onabort = function() { reject(new Error('Upload cancelled')); };
+                xhr.send(formData);
+            });
+        }
+
         async function loadSiteConfig() {
             try {
                 var res = await safeFetch(CONFIG.apiEndpoint + '/config');
@@ -680,10 +544,29 @@
                 if (siteConfig.primaryColor) {
                     document.documentElement.style.setProperty('--primary', siteConfig.primaryColor);
                 }
+                if (typeof renderSiteLogo === 'function') {
+                    await renderSiteLogo(document.getElementById('authLogoImg'), siteConfig, 'h-12');
+                    await renderSiteLogo(document.getElementById('appLogoImg'), siteConfig, 'h-8');
+                } else if (siteConfig.siteLogo) {
+                    var authImgWrap = document.getElementById('authLogoImg');
+                    var authImg = document.createElement('img');
+                    authImg.src = siteConfig.siteLogo;
+                    authImg.alt = 'Logo';
+                    authImg.style.cssText = 'height:48px;width:auto;max-width:160px;object-fit:contain;';
+                    authImgWrap.appendChild(authImg);
+                    authImgWrap.classList.remove('hidden');
+
+                    var appImgWrap = document.getElementById('appLogoImg');
+                    var appImg = document.createElement('img');
+                    appImg.src = siteConfig.siteLogo;
+                    appImg.alt = 'Logo';
+                    appImg.style.cssText = 'height:32px;width:auto;max-width:140px;object-fit:contain;display:block;';
+                    appImgWrap.appendChild(appImg);
+                    appImgWrap.classList.remove('hidden');
+                }
             } catch (e) {}
         }
 
-        // ===== LOAD CATEGORIES & TAGS =====
         async function loadCategoriesAndTags() {
             try {
                 var res = await safeFetch(CONFIG.apiEndpoint + '/categories');
@@ -693,17 +576,10 @@
                 renderCategorySelect();
                 renderTagsList();
             } catch (e) {
-                // Fallback categories
                 availableCategories = [
-                    { id: 'amateur', name: 'Amateur' },
-                    { id: 'teen', name: 'Teen' },
-                    { id: 'mature', name: 'Mature' },
-                    { id: 'interracial', name: 'Interracial' },
-                    { id: 'anal', name: 'Anal' },
-                    { id: 'lesbian', name: 'Lesbian' },
-                    { id: 'homemade', name: 'Homemade' },
-                    { id: 'bbc', name: 'BBC' },
-                    { id: 'other', name: 'Other' }
+                    { id: 'amateur', name: 'Amateur' }, { id: 'teen', name: 'Teen' }, { id: 'mature', name: 'Mature' },
+                    { id: 'interracial', name: 'Interracial' }, { id: 'anal', name: 'Anal' }, { id: 'lesbian', name: 'Lesbian' },
+                    { id: 'homemade', name: 'Homemade' }, { id: 'bbc', name: 'BBC' }, { id: 'other', name: 'Other' }
                 ];
                 renderCategorySelect();
             }
@@ -742,11 +618,8 @@
 
         function toggleTagSelection(tagName) {
             var idx = selectedTags.indexOf(tagName);
-            if (idx !== -1) {
-                selectedTags.splice(idx, 1);
-            } else {
-                selectedTags.push(tagName);
-            }
+            if (idx !== -1) selectedTags.splice(idx, 1);
+            else selectedTags.push(tagName);
             document.getElementById('videoTags').value = selectedTags.join(',');
             renderTagsList();
         }
@@ -773,18 +646,13 @@
             var input = document.getElementById('newTagInput');
             var name = input.value.trim();
             if (!name) return;
-            // Validate tag name
             if (name.length > 30) { showToast('Tag name too long (max 30 chars)', 'error'); return; }
             if (/[<>\x00]/.test(name)) { showToast('Tag contains invalid characters', 'error'); return; }
-
             if (selectedTags.indexOf(name) === -1) {
                 selectedTags.push(name);
                 document.getElementById('videoTags').value = selectedTags.join(',');
-                // Also add to available if not exists
                 var exists = availableTags.some(function(t) { return (t.name || t) === name; });
-                if (!exists) {
-                    availableTags.push({ name: name });
-                }
+                if (!exists) availableTags.push({ name: name });
                 renderTagsList();
             }
             input.value = '';
@@ -792,39 +660,29 @@
 
         function setupTagInput() {
             var input = document.getElementById('newTagInput');
-            if (input) {
-                input.addEventListener('keypress', function(e) {
-                    if (e.key === 'Enter') { e.preventDefault(); addNewTag(); }
-                });
-            }
+            if (input) input.addEventListener('keypress', function(e) { if (e.key === 'Enter') { e.preventDefault(); addNewTag(); } });
         }
 
-        // ===== AUTH =====
         function checkAuth() {
-            var token = sessionStorage.getItem('creatorToken');
-            if (!token) token = localStorage.getItem('creatorToken'); // Backward compat
+            var token = sessionStorage.getItem('creatorToken') || localStorage.getItem('creatorToken');
             if (token) verifyToken(token);
         }
 
         async function verifyToken(token) {
             try {
-                var res = await safeFetch(CONFIG.apiEndpoint + '/creator/profile', {
-                    headers: { 'X-Creator-Token': token }
-                });
-                if (res.ok) {
-                    var user = await res.json();
-                    currentUser = user;
-                    showApp();
-                } else {
-                    sessionStorage.removeItem('creatorToken');
-                    localStorage.removeItem('creatorToken');
-                }
+                var res = await safeFetch(CONFIG.apiEndpoint + '/creator/profile', { headers: { 'X-Creator-Token': token } });
+                if (res.ok) { currentUser = await res.json(); showApp(); }
+                else { sessionStorage.removeItem('creatorToken'); localStorage.removeItem('creatorToken'); }
             } catch (e) {}
         }
 
+        // FIX: no longer relies on the global `event.target`, so programmatic calls
+        // (e.g. after signup) highlight the right tab too.
         function switchAuthTab(tab) {
-            document.querySelectorAll('.auth-tab').forEach(function(t) { t.classList.remove('active'); });
-            event.target.classList.add('active');
+            var tabs = document.querySelectorAll('.auth-tab');
+            tabs.forEach(function(t) { t.classList.remove('active'); });
+            if (tab === 'login' && tabs[0]) tabs[0].classList.add('active');
+            if (tab === 'signup' && tabs[1]) tabs[1].classList.add('active');
             document.getElementById('loginForm').classList.toggle('hidden', tab !== 'login');
             document.getElementById('signupForm').classList.toggle('hidden', tab !== 'signup');
         }
@@ -835,8 +693,7 @@
             var password = document.getElementById('loginPassword').value;
             try {
                 var res = await safeFetch(CONFIG.apiEndpoint + '/creator/login', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ email: email, password: password })
                 });
                 var data = await res.json();
@@ -846,12 +703,8 @@
                     currentUser = data;
                     showApp();
                     showToast('Welcome back!', 'success');
-                } else {
-                    showToast(data.error || 'Login failed', 'error');
-                }
-            } catch (e) {
-                showToast('Network error', 'error');
-            }
+                } else showToast(data.error || 'Login failed', 'error');
+            } catch (e) { showToast('Network error', 'error'); }
         });
 
         document.getElementById('signupForm').addEventListener('submit', async function(e) {
@@ -861,20 +714,13 @@
             var password = document.getElementById('signupPassword').value;
             try {
                 var res = await safeFetch(CONFIG.apiEndpoint + '/creator/signup', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ username: username, email: email, password: password })
                 });
                 var data = await res.json();
-                if (res.ok) {
-                    showToast('Account created! Waiting for admin approval.', 'success');
-                    switchAuthTab('login');
-                } else {
-                    showToast(data.error || 'Signup failed', 'error');
-                }
-            } catch (e) {
-                showToast('Network error', 'error');
-            }
+                if (res.ok) { showToast('Account created! Waiting for admin approval.', 'success'); switchAuthTab('login'); }
+                else showToast(data.error || 'Signup failed', 'error');
+            } catch (e) { showToast('Network error', 'error'); }
         });
 
         function logout() {
@@ -891,7 +737,6 @@
             loadDashboard();
         }
 
-        // ===== NAVIGATION =====
         function switchSection(section) {
             document.querySelectorAll('.nav-item, .sidebar-item').forEach(function(el) {
                 el.classList.remove('active');
@@ -905,55 +750,161 @@
             if (section === 'myShorts') loadMyShorts();
         }
 
-        // ===== DASHBOARD =====
         async function loadDashboard() {
             if (!currentUser) return;
             try {
                 var token = sessionStorage.getItem('creatorToken') || localStorage.getItem('creatorToken');
-                var res = await safeFetch(CONFIG.apiEndpoint + '/creator/content', {
-                    headers: { 'X-Creator-Token': token }
-                });
+                var res = await safeFetch(CONFIG.apiEndpoint + '/creator/content', { headers: { 'X-Creator-Token': token } });
                 var data = await res.json();
                 var videos = data.videos || [];
                 var shorts = data.shorts || [];
-
                 var totalViews = 0, totalLikes = 0;
                 videos.forEach(function(v) { totalViews += (v.realViews || 0); });
                 shorts.forEach(function(s) { totalViews += (s.realViews || 0); totalLikes += (s.likes || 0); });
-
                 document.getElementById('statVideos').textContent = videos.length;
                 document.getElementById('statShorts').textContent = shorts.length;
                 document.getElementById('statViews').textContent = formatNumber(totalViews);
                 document.getElementById('statLikes').textContent = formatNumber(totalLikes);
-
                 renderCharts(videos, shorts);
             } catch (e) {}
         }
 
+        // ===== FIX #2: proper time-series chart =====
+        // Builds a cumulative views-over-time series with day-level buckets
+        // (auto-switches to weekly for >180-day spans) and gap-filling so the
+        // line is continuous and monotonic instead of a zig-zag of unrelated
+        // per-video totals.
+        function buildViewsSeries(videos, shorts) {
+            var items = videos.concat(shorts).map(function(c) {
+                var d = new Date(c.addedAt);
+                if (isNaN(d.getTime())) return null;
+                return { date: d, views: Number(c.realViews) || 0 };
+            }).filter(Boolean).sort(function(a, b) { return a.date - b.date; });
+
+            if (!items.length) return { labels: [], values: [], bucketDays: 1 };
+
+            var spanDays = Math.max(1, Math.round((items[items.length - 1].date - items[0].date) / 86400000));
+            var bucketDays = spanDays > 180 ? 7 : 1;
+
+            function startOfBucket(d) {
+                var t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+                if (bucketDays === 7) {
+                    var diff = (t.getUTCDay() + 6) % 7; // days since Monday
+                    t.setUTCDate(t.getUTCDate() - diff);
+                }
+                return t;
+            }
+
+            var byBucket = {};
+            items.forEach(function(it) {
+                var key = startOfBucket(it.date).toISOString().slice(0, 10);
+                byBucket[key] = (byBucket[key] || 0) + it.views;
+            });
+
+            var keys = Object.keys(byBucket).sort();
+            var labels = [], values = [], running = 0;
+            var cursor = new Date(keys[0] + 'T00:00:00Z');
+            var end    = new Date(keys[keys.length - 1] + 'T00:00:00Z');
+            var guard = 0;
+            while (cursor <= end && guard++ < 500) {
+                var k = cursor.toISOString().slice(0, 10);
+                running += byBucket[k] || 0;
+                labels.push(cursor.toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' }));
+                values.push(running);
+                cursor.setUTCDate(cursor.getUTCDate() + bucketDays);
+            }
+            return { labels: labels, values: values, bucketDays: bucketDays };
+        }
+
+        var noDataPlugin = {
+            id: 'noData',
+            afterDraw: function(chart) {
+                var hasData = false;
+                (chart.data.datasets || []).forEach(function(ds) {
+                    if (ds.data && ds.data.some(function(v) { return Number(v) > 0; })) hasData = true;
+                });
+                if (hasData) return;
+                var ctx = chart.ctx;
+                ctx.save();
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = '#888';
+                ctx.font = '14px sans-serif';
+                ctx.fillText('No data yet', chart.width / 2, chart.height / 2);
+                ctx.restore();
+            }
+        };
+
         function renderCharts(videos, shorts) {
+            var series = buildViewsSeries(videos, shorts);
+
             var ctx1 = document.getElementById('viewsChart').getContext('2d');
             if (viewsChart) viewsChart.destroy();
-            var allContent = videos.concat(shorts).sort(function(a,b) { return new Date(a.addedAt) - new Date(b.addedAt); });
-            var dates = allContent.map(function(c) { return new Date(c.addedAt).toLocaleDateString(); });
-            var views = allContent.map(function(c) { return c.realViews || 0; });
-
             viewsChart = new Chart(ctx1, {
-                type: 'line', data: { labels: dates, datasets: [{ label: 'Real Views', data: views, borderColor: '#ff0050', backgroundColor: 'rgba(255,0,80,0.08)', tension: 0.4, fill: true, borderWidth: 2, pointRadius: 3, pointBackgroundColor: '#ff0050' }] },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#888' } }, x: { grid: { display: false }, ticks: { color: '#888', maxTicksLimit: 8 } } } }
+                type: 'line',
+                data: {
+                    labels: series.labels,
+                    datasets: [{
+                        label: 'Cumulative real views',
+                        data: series.values,
+                        borderColor: '#ff0050',
+                        backgroundColor: 'rgba(255,0,80,0.08)',
+                        fill: true,
+                        borderWidth: 2,
+                        tension: 0.35,
+                        cubicInterpolationMode: 'monotone',
+                        pointRadius: series.labels.length > 30 ? 0 : 3,
+                        pointHoverRadius: 5,
+                        pointBackgroundColor: '#ff0050'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(c) { return ' ' + Number(c.parsed.y).toLocaleString() + ' views'; }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(255,255,255,0.05)' },
+                            ticks: { color: '#888', precision: 0, callback: function(v) { return formatNumber(v); } }
+                        },
+                        x: { grid: { display: false }, ticks: { color: '#888', maxTicksLimit: 8, autoSkip: true } }
+                    }
+                },
+                plugins: [noDataPlugin]
             });
 
             var ctx2 = document.getElementById('performanceChart').getContext('2d');
             if (performanceChart) performanceChart.destroy();
-            var vViews = videos.reduce(function(s,v) { return s + (v.realViews || 0); }, 0);
-            var sViews = shorts.reduce(function(s,sh) { return s + (sh.realViews || 0); }, 0);
-
+            var vViews = videos.reduce(function(s, v) { return s + (v.realViews || 0); }, 0);
+            var sViews = shorts.reduce(function(s, sh) { return s + (sh.realViews || 0); }, 0);
             performanceChart = new Chart(ctx2, {
-                type: 'doughnut', data: { labels: ['Videos', 'Shorts'], datasets: [{ data: [vViews, sViews], backgroundColor: ['#ff0050', '#00f2ea'], borderWidth: 0 }] },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#888', padding: 20 } } }, cutout: '65%' }
+                type: 'doughnut',
+                data: {
+                    labels: ['Videos', 'Shorts'],
+                    datasets: [{ data: [vViews, sViews], backgroundColor: ['#ff0050', '#00f2ea'], borderWidth: 0 }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: '#888', padding: 20 } },
+                        tooltip: { callbacks: { label: function(c) { return ' ' + c.label + ': ' + Number(c.parsed).toLocaleString(); } } }
+                    }
+                },
+                plugins: [noDataPlugin]
             });
         }
 
-        // ===== UPLOAD =====
         function selectType(type) {
             document.getElementById('contentType').value = type;
             document.querySelectorAll('.type-option').forEach(function(o) { o.classList.remove('active'); });
@@ -995,12 +946,8 @@
                 iframeUrl.addEventListener('input', function() {
                     var preview = document.getElementById('iframePreview');
                     var frame = document.getElementById('iframePreviewFrame');
-                    if (iframeUrl.value) {
-                        frame.src = iframeUrl.value;
-                        preview.classList.add('active');
-                    } else {
-                        preview.classList.remove('active');
-                    }
+                    if (iframeUrl.value) { frame.src = iframeUrl.value; preview.classList.add('active'); }
+                    else preview.classList.remove('active');
                 });
             }
         }
@@ -1009,7 +956,6 @@
             var input = document.getElementById(type === 'video' ? 'videoFile' : 'thumbFile');
             var file = input.files[0];
             if (!file) return;
-
             if (type === 'video') {
                 var area = document.getElementById('videoUploadArea');
                 area.classList.add('has-file');
@@ -1018,7 +964,6 @@
                 document.getElementById('videoFileName').textContent = file.name;
                 document.getElementById('videoFileName').className = 'file-name';
                 document.getElementById('videoFileSize').textContent = formatFileSize(file.size);
-                // Extract duration immediately
                 var durVideo = document.createElement('video');
                 durVideo.preload = 'metadata';
                 durVideo.onloadedmetadata = function() {
@@ -1042,6 +987,7 @@
             }
         }
 
+        // Thumbnail generation preserves the video's native aspect ratio.
         async function generateVideoThumbnails(videoFile) {
             var gallery = document.getElementById('thumbGallery');
             gallery.innerHTML = '';
@@ -1057,18 +1003,14 @@
 
             video.onloadedmetadata = function() {
                 var duration = video.duration;
-                // Store duration in global for upload
                 var mins = Math.floor(duration / 60);
                 var secs = Math.floor(duration % 60);
                 window.uploadVideoDuration = mins + ':' + (secs < 10 ? '0' : '') + secs;
 
-                // Detect video orientation
                 var videoWidth = video.videoWidth || 1920;
                 var videoHeight = video.videoHeight || 1080;
                 var isVertical = videoHeight > videoWidth;
                 var isSquare = Math.abs(videoWidth - videoHeight) < 100;
-
-                // Store orientation for upload
                 window.uploadVideoOrientation = isVertical ? 'vertical' : (isSquare ? 'square' : 'horizontal');
 
                 var index = 0;
@@ -1082,27 +1024,16 @@
                     var canvas = document.createElement('canvas');
                     var ctx = canvas.getContext('2d');
 
-                    // Set canvas dimensions based on video orientation
-                    var maxSize = 320;
-                    if (isVertical) {
-                        // Vertical video (9:16) - portrait orientation
-                        canvas.width = maxSize;
-                        canvas.height = Math.round(maxSize * 16 / 9);
-                    } else if (isSquare) {
-                        // Square video (1:1)
-                        canvas.width = maxSize;
-                        canvas.height = maxSize;
+                    var maxDim = 480;
+                    if (videoWidth >= videoHeight) {
+                        canvas.width = Math.min(videoWidth, maxDim);
+                        canvas.height = Math.round(canvas.width * videoHeight / videoWidth);
                     } else {
-                        // Horizontal video (16:9) - landscape orientation
-                        canvas.width = maxSize;
-                        canvas.height = Math.round(maxSize * 9 / 16);
+                        canvas.height = Math.min(videoHeight, maxDim);
+                        canvas.width = Math.round(canvas.height * videoWidth / videoHeight);
                     }
 
-                    // Draw video maintaining aspect ratio (cover mode)
-                    var scale = Math.max(canvas.width / videoWidth, canvas.height / videoHeight);
-                    var x = (canvas.width / 2) - (videoWidth / 2) * scale;
-                    var y = (canvas.height / 2) - (videoHeight / 2) * scale;
-                    ctx.drawImage(video, x, y, videoWidth * scale, videoHeight * scale);
+                    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
                     var dataUrl = canvas.toDataURL('image/jpeg', 0.85);
                     currentThumbnails.push(dataUrl);
@@ -1110,15 +1041,7 @@
                     var option = document.createElement('div');
                     option.className = 'thumb-option' + (index === 2 ? ' selected' : '');
                     option.dataset.index = index;
-
-                    // Set aspect ratio for the thumbnail option based on orientation
-                    if (isVertical) {
-                        option.style.aspectRatio = '9/16';
-                    } else if (isSquare) {
-                        option.style.aspectRatio = '1/1';
-                    } else {
-                        option.style.aspectRatio = '16/9';
-                    }
+                    option.style.aspectRatio = canvas.width + ' / ' + canvas.height;
 
                     var img = document.createElement('img');
                     img.src = dataUrl;
@@ -1163,11 +1086,9 @@
             var tags = selectedTags;
             var description = document.getElementById('videoDescription').value.trim();
             var contentType = document.getElementById('contentType').value;
-
             if (!title) { showToast('Title is required', 'error'); return; }
             if (title.length > 200) { showToast('Title too long (max 200 chars)', 'error'); return; }
             if (/[<>\x00]/.test(title)) { showToast('Title contains invalid characters', 'error'); return; }
-
             var token = sessionStorage.getItem('creatorToken') || localStorage.getItem('creatorToken');
             if (!token) { showToast('Please login first', 'error'); return; }
 
@@ -1176,113 +1097,110 @@
             uploadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading...';
 
             try {
-                var body = {
-                    title: title,
-                    category: category,
-                    tags: tags,
-                    description: description,
-                    type: contentType === 'video' ? 'r2' : contentType
-                };
+                var body = { title: title, category: category, tags: tags, description: description, type: contentType === 'video' ? 'r2' : contentType };
 
                 if (contentType === 'iframe') {
                     var iframeUrl = document.getElementById('iframeUrl').value.trim();
                     var iframeThumb = document.getElementById('iframeThumbnail').value.trim();
-                    if (!iframeUrl) { showToast('Iframe URL is required', 'error'); uploadBtn.disabled = false; uploadBtn.innerHTML = '<i class="fas fa-upload"></i> Publish Content'; return; }
+                    if (!iframeUrl) { showToast('Iframe URL is required', 'error'); return; }
                     body.videoUrl = iframeUrl;
                     body.thumbnail = iframeThumb;
-
                     var res = await safeFetch(CONFIG.apiEndpoint + '/creator/upload/video', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json', 'X-Creator-Token': token },
+                        method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Creator-Token': token },
                         body: JSON.stringify(body)
                     });
                     var data = await res.json();
-                    if (res.ok) {
-                        showToast('Content published!', 'success');
-                        resetUploadForm();
-                    } else {
-                        showToast(data.error || 'Upload failed', 'error');
-                    }
+                    if (res.ok) { showToast('Content published!', 'success'); resetUploadForm(); }
+                    else showToast(data.error || 'Upload failed', 'error');
                 } else {
-                    // File upload
                     var videoFile = document.getElementById('videoFile').files[0];
-                    if (!videoFile) { showToast('Video file is required', 'error'); uploadBtn.disabled = false; uploadBtn.innerHTML = '<i class="fas fa-upload"></i> Publish Content'; return; }
+                    if (!videoFile) { showToast('Video file is required', 'error'); return; }
 
-                    // Upload video file
-                    document.getElementById('videoProgress').classList.add('active');
+                    // FIX #1c: upload video via XHR with progress + no timeout
+                    var progressBox    = document.getElementById('videoProgress');
+                    var progressFill   = document.getElementById('videoProgressFill');
+                    var progressText   = document.getElementById('videoProgressText');
+                    var progressStatus = document.getElementById('videoProgressStatus');
+                    progressBox.classList.add('active');
+                    progressFill.style.width = '0%';
+                    progressText.textContent = '0%';
+                    progressStatus.textContent = 'Uploading video...';
+
                     var formData = new FormData();
                     formData.append('file', videoFile);
                     formData.append('path', 'videos');
                     formData.append('filename', Date.now() + '_' + videoFile.name.replace(/[^a-zA-Z0-9._-]/g, ''));
 
-                    var uploadRes = await safeFetch(CONFIG.apiEndpoint + '/upload/file', {
-                        method: 'POST',
-                        headers: { 'X-Creator-Token': token },
-                        body: formData
-                    });
-                    var uploadData = await uploadRes.json();
-                    document.getElementById('videoProgress').classList.remove('active');
-
-                    if (!uploadData.success) { showToast('Video upload failed', 'error'); uploadBtn.disabled = false; uploadBtn.innerHTML = '<i class="fas fa-upload"></i> Publish Content'; return; }
-
+                    var uploadData;
+                    try {
+                        uploadData = await uploadWithProgress(
+                            CONFIG.apiEndpoint + '/upload/file', formData, token,
+                            function(pct) {
+                                progressFill.style.width = pct + '%';
+                                progressText.textContent = pct + '%';
+                            }
+                        );
+                    } finally {
+                        progressBox.classList.remove('active');
+                    }
+                    if (!uploadData || !uploadData.success) {
+                        showToast('Video upload failed: ' + ((uploadData && uploadData.error) || 'unknown error'), 'error');
+                        return;
+                    }
                     body.videoUrl = uploadData.url;
                     body.duration = window.uploadVideoDuration || '0:00';
 
-                    // Handle thumbnail
+                    // Thumbnail upload — also via XHR
                     var thumbFile = document.getElementById('thumbFile').files[0];
                     if (thumbFile) {
-                        document.getElementById('thumbProgress').classList.add('active');
+                        var tBox = document.getElementById('thumbProgress');
+                        var tFill = document.getElementById('thumbProgressFill');
+                        var tText = document.getElementById('thumbProgressText');
+                        var tStatus = document.getElementById('thumbProgressStatus');
+                        tBox.classList.add('active');
+                        tFill.style.width = '0%';
+                        tText.textContent = '0%';
+                        tStatus.textContent = 'Uploading thumbnail...';
                         var thumbForm = new FormData();
                         thumbForm.append('file', thumbFile);
                         thumbForm.append('path', 'thumbnails');
                         thumbForm.append('filename', 'thumb_' + Date.now() + '.jpg');
-
-                        var thumbRes = await safeFetch(CONFIG.apiEndpoint + '/upload/file', {
-                            method: 'POST',
-                            headers: { 'X-Creator-Token': token },
-                            body: thumbForm
-                        });
-                        var thumbData = await thumbRes.json();
-                        document.getElementById('thumbProgress').classList.remove('active');
-                        if (thumbData.success) body.thumbnail = thumbData.url;
+                        var thumbData;
+                        try {
+                            thumbData = await uploadWithProgress(
+                                CONFIG.apiEndpoint + '/upload/file', thumbForm, token,
+                                function(pct) { tFill.style.width = pct + '%'; tText.textContent = pct + '%'; }
+                            );
+                        } finally {
+                            tBox.classList.remove('active');
+                        }
+                        if (thumbData && thumbData.success) body.thumbnail = thumbData.url;
                     } else if (selectedThumbnailIndex >= 0 && currentThumbnails[selectedThumbnailIndex]) {
-                        // Upload generated thumbnail - convert data URL to blob
                         var dataUrl = currentThumbnails[selectedThumbnailIndex];
                         var byteString = atob(dataUrl.split(',')[1]);
                         var mimeString = dataUrl.split(',')[0].split(':')[1].split(';')[0];
                         var ab = new ArrayBuffer(byteString.length);
                         var ia = new Uint8Array(ab);
-                        for (var i = 0; i < byteString.length; i++) {
-                            ia[i] = byteString.charCodeAt(i);
-                        }
+                        for (var i = 0; i < byteString.length; i++) ia[i] = byteString.charCodeAt(i);
                         var thumbBlob = new Blob([ab], { type: mimeString });
-
                         var genForm = new FormData();
                         genForm.append('file', thumbBlob, 'thumb_' + Date.now() + '.jpg');
                         genForm.append('path', 'thumbnails');
-
-                        var genRes = await safeFetch(CONFIG.apiEndpoint + '/upload/file', {
-                            method: 'POST',
-                            headers: { 'X-Creator-Token': token },
-                            body: genForm
-                        });
-                        var genData = await genRes.json();
-                        if (genData.success) body.thumbnail = genData.url;
+                        var genData = await uploadWithProgress(
+                            CONFIG.apiEndpoint + '/upload/file', genForm, token, null
+                        );
+                        if (genData && genData.success) body.thumbnail = genData.url;
                     }
 
+                    // Metadata POST — small JSON body, safeFetch's 15s timeout is fine
                     var endpoint = contentType === 'short' ? '/creator/upload/short' : '/creator/upload/video';
                     var res = await safeFetch(CONFIG.apiEndpoint + endpoint, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json', 'X-Creator-Token': token },
+                        method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Creator-Token': token },
                         body: JSON.stringify(body)
                     });
                     var data = await res.json();
-                    if (res.ok) {
-                        showToast('Content published!', 'success');
-                        resetUploadForm();
-                    } else {
-                        showToast(data.error || 'Upload failed', 'error');
-                    }
+                    if (res.ok) { showToast('Content published!', 'success'); resetUploadForm(); }
+                    else showToast(data.error || 'Upload failed', 'error');
                 }
             } catch (e) {
                 showToast('Upload error: ' + e.message, 'error');
@@ -1292,6 +1210,8 @@
             }
         }
 
+        // FIX: also clears the generated thumbnail gallery so the next upload
+        // starts clean (previously stale thumbnails leaked between uploads).
         function resetUploadForm() {
             document.getElementById('videoTitle').value = '';
             document.getElementById('videoDescription').value = '';
@@ -1304,28 +1224,23 @@
             selectedTags = [];
             document.getElementById('videoTags').value = '';
             renderTagsList();
+            document.getElementById('thumbGallery').innerHTML = '';
+            currentThumbnails = [];
+            selectedThumbnailIndex = -1;
             selectType('video');
         }
 
-        // ===== MY CONTENT =====
         async function loadMyVideos() {
             var token = sessionStorage.getItem('creatorToken') || localStorage.getItem('creatorToken');
             if (!token) return;
             try {
-                var res = await safeFetch(CONFIG.apiEndpoint + '/creator/content?type=videos', {
-                    headers: { 'X-Creator-Token': token }
-                });
+                var res = await safeFetch(CONFIG.apiEndpoint + '/creator/content?type=videos', { headers: { 'X-Creator-Token': token } });
                 var data = await res.json();
                 var container = document.getElementById('videosGrid');
                 container.innerHTML = '';
                 var videos = data.videos || [];
-                if (videos.length === 0) {
-                    container.innerHTML = '<div class="empty-state"><i class="fas fa-video"></i><h3>No videos yet</h3><p>Upload your first video!</p></div>';
-                    return;
-                }
-                videos.forEach(function(video) {
-                    container.appendChild(createContentCard(video, 'video'));
-                });
+                if (videos.length === 0) { container.innerHTML = '<div class="empty-state"><i class="fas fa-video"></i><h3>No videos yet</h3><p>Upload your first video!</p></div>'; return; }
+                videos.forEach(function(video) { container.appendChild(createContentCard(video, 'video')); });
             } catch (e) {
                 document.getElementById('videosGrid').innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><h3>Failed to load</h3></div>';
             }
@@ -1335,20 +1250,13 @@
             var token = sessionStorage.getItem('creatorToken') || localStorage.getItem('creatorToken');
             if (!token) return;
             try {
-                var res = await safeFetch(CONFIG.apiEndpoint + '/creator/content?type=shorts', {
-                    headers: { 'X-Creator-Token': token }
-                });
+                var res = await safeFetch(CONFIG.apiEndpoint + '/creator/content?type=shorts', { headers: { 'X-Creator-Token': token } });
                 var data = await res.json();
                 var container = document.getElementById('shortsGrid');
                 container.innerHTML = '';
                 var shorts = data.shorts || [];
-                if (shorts.length === 0) {
-                    container.innerHTML = '<div class="empty-state"><i class="fas fa-mobile-alt"></i><h3>No shorts yet</h3><p>Upload your first short!</p></div>';
-                    return;
-                }
-                shorts.forEach(function(short) {
-                    container.appendChild(createContentCard(short, 'short'));
-                });
+                if (shorts.length === 0) { container.innerHTML = '<div class="empty-state"><i class="fas fa-mobile-alt"></i><h3>No shorts yet</h3><p>Upload your first short!</p></div>'; return; }
+                shorts.forEach(function(short) { container.appendChild(createContentCard(short, 'short')); });
             } catch (e) {
                 document.getElementById('shortsGrid').innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><h3>Failed to load</h3></div>';
             }
@@ -1358,42 +1266,32 @@
             var card = document.createElement('div');
             card.className = 'content-card';
             card.dataset.id = item.numericId || item.id;
-
             var select = document.createElement('div');
             select.className = 'card-select';
             select.innerHTML = '<i class="fas fa-check"></i>';
-
             var thumb = document.createElement('img');
             thumb.className = 'card-thumbnail';
             thumb.src = item.thumbnail || '';
             thumb.alt = escapeHtml(item.title);
             thumb.onerror = function() { this.src = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyODAiIGhlaWdodD0iMTYwIj48cmVjdCBmaWxsPSIjMzMzIiB3aWR0aD0iMjgwIiBoZWlnaHQ9IjE2MCIvPjx0ZXh0IGZpbGw9IiM4ODgiIHg9IjUwJSIgeT0iNTAlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkeT0iLjNlbSI+Tm8gVGh1bWJuYWlsPC90ZXh0Pjwvc3ZnPg=='; };
-
             var body = document.createElement('div');
             body.className = 'card-body';
             body.innerHTML = '<div class="card-title">' + escapeHtml(item.title) + '</div>' +
-                '<div class="card-meta">' +
-                '<span><i class="fas fa-eye"></i> ' + formatNumber(item.realViews || 0) + '</span>' +
-                '<span><i class="fas fa-clock"></i> ' + (item.duration || '0:00') + '</span>' +
-                '</div>';
-
+                '<div class="card-meta"><span><i class="fas fa-eye"></i> ' + formatNumber(item.realViews || 0) + '</span>' +
+                '<span><i class="fas fa-clock"></i> ' + (item.duration || '0:00') + '</span></div>';
             var actions = document.createElement('div');
             actions.className = 'card-actions';
-
             var viewLink = document.createElement('a');
             viewLink.className = 'card-btn';
             viewLink.href = (type === 'short' ? 'shorts.html?id=' : 'video.html?id=') + encodeURIComponent(item.numericId || item.id);
             viewLink.target = '_blank';
             viewLink.innerHTML = '<i class="fas fa-eye"></i> View';
-
             var delBtn = document.createElement('button');
             delBtn.className = 'card-btn delete';
             delBtn.innerHTML = '<i class="fas fa-trash"></i> Delete';
             delBtn.onclick = function() { confirmDelete(item.numericId || item.id, type); };
-
             actions.appendChild(viewLink);
             actions.appendChild(delBtn);
-
             card.appendChild(select);
             card.appendChild(thumb);
             card.appendChild(body);
@@ -1401,7 +1299,6 @@
             return card;
         }
 
-        // ===== BATCH MODE =====
         function toggleBatchMode(type) {
             batchMode[type] = !batchMode[type];
             selectedItems[type].clear();
@@ -1428,11 +1325,8 @@
             if (el) el.textContent = selectedItems[type].size + ' selected';
         }
 
-        // ===== DELETE =====
         function confirmDelete(id, type) {
-            deleteCallback = function() {
-                deleteContent(id, type);
-            };
+            deleteCallback = function() { deleteContent(id, type); };
             document.getElementById('deleteModalText').textContent = 'This will permanently delete this ' + type + '.';
             document.getElementById('deleteModal').classList.add('active');
         }
@@ -1454,37 +1348,26 @@
             try {
                 var endpoint = type === 'short' ? '/creator/short/delete' : '/creator/video/delete';
                 var res = await safeFetch(CONFIG.apiEndpoint + endpoint, {
-                    method: 'DELETE',
-                    headers: { 'Content-Type': 'application/json', 'X-Creator-Token': token },
+                    method: 'DELETE', headers: { 'Content-Type': 'application/json', 'X-Creator-Token': token },
                     body: JSON.stringify({ id: id })
                 });
-                if (res.ok) {
-                    showToast('Deleted successfully', 'success');
-                    if (type === 'video') loadMyVideos();
-                    else loadMyShorts();
-                } else {
-                    showToast('Delete failed', 'error');
-                }
-            } catch (e) {
-                showToast('Delete error', 'error');
-            }
+                if (res.ok) { showToast('Deleted successfully', 'success'); if (type === 'video') loadMyVideos(); else loadMyShorts(); }
+                else showToast('Delete failed', 'error');
+            } catch (e) { showToast('Delete error', 'error'); }
         }
 
-        // ===== UTILITIES =====
         function escapeHtml(str) {
             if (!str) return '';
             var div = document.createElement('div');
             div.textContent = str;
             return div.innerHTML;
         }
-
         function formatNumber(num) {
             if (!num || isNaN(num)) return '0';
             if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
             if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
             return num.toString();
         }
-
         function formatFileSize(bytes) {
             if (!bytes) return '0 B';
             var sizes = ['B', 'KB', 'MB', 'GB'];
@@ -1495,7 +1378,6 @@
         function showToast(message, type) {
             var container = document.getElementById('toastContainer');
             var toast = document.createElement('div');
-            var colors = { success: 'border-left-color: var(--success);', error: 'border-left-color: var(--error);', warning: 'border-left-color: var(--warning);', info: 'border-left-color: var(--info);' };
             toast.style.cssText = 'background: var(--bg-card); border: 1px solid var(--border); border-left: 4px solid var(--primary); padding: 14px 20px; border-radius: var(--radius-sm); box-shadow: var(--shadow); animation: slideIn 0.3s ease; min-width: 300px; max-width: 400px; pointer-events: auto; font-size: 0.9rem; display: flex; align-items: center; gap: 10px;';
             if (type === 'success') toast.style.borderLeftColor = 'var(--success)';
             if (type === 'error') toast.style.borderLeftColor = 'var(--error)';
@@ -1510,13 +1392,8 @@
             var card = e.target.closest('.content-card');
             if (!card) return;
             var id = card.dataset.id;
-            if (selectedItems.videos.has(id)) {
-                selectedItems.videos.delete(id);
-                card.classList.remove('selected');
-            } else {
-                selectedItems.videos.add(id);
-                card.classList.add('selected');
-            }
+            if (selectedItems.videos.has(id)) { selectedItems.videos.delete(id); card.classList.remove('selected'); }
+            else { selectedItems.videos.add(id); card.classList.add('selected'); }
             updateBatchCount('videos');
         });
 
@@ -1525,13 +1402,8 @@
             var card = e.target.closest('.content-card');
             if (!card) return;
             var id = card.dataset.id;
-            if (selectedItems.shorts.has(id)) {
-                selectedItems.shorts.delete(id);
-                card.classList.remove('selected');
-            } else {
-                selectedItems.shorts.add(id);
-                card.classList.add('selected');
-            }
+            if (selectedItems.shorts.has(id)) { selectedItems.shorts.delete(id); card.classList.remove('selected'); }
+            else { selectedItems.shorts.add(id); card.classList.add('selected'); }
             updateBatchCount('shorts');
         });
 
@@ -1541,14 +1413,12 @@
             var label = type === 'videos' ? 'video' : 'short';
             var token = sessionStorage.getItem('creatorToken') || localStorage.getItem('creatorToken');
             if (!token) return;
-
             var success = 0, failed = 0;
             for (var i = 0; i < ids.length; i++) {
                 try {
                     var endpoint = type === 'shorts' ? '/creator/short/delete' : '/creator/video/delete';
                     var res = await safeFetch(CONFIG.apiEndpoint + endpoint, {
-                        method: 'DELETE',
-                        headers: { 'Content-Type': 'application/json', 'X-Creator-Token': token },
+                        method: 'DELETE', headers: { 'Content-Type': 'application/json', 'X-Creator-Token': token },
                         body: JSON.stringify({ id: ids[i] })
                     });
                     if (res.ok) success++; else failed++;
